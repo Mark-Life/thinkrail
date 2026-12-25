@@ -10,7 +10,7 @@ import {
 import { designSourceFiles } from "./designSources";
 import { type GeneratedFile, normalizeEol, writeOrCheck } from "./generatedFiles";
 
-// Must match `reactCompilerPreset()` in vite.config.ts.
+// Must match the `compiler` options in vite.config.ts.
 const COMPILER_OPTIONS: PluginOptions = {};
 const PRESET_FILTER = /\b[A-Z]|\buse/;
 
