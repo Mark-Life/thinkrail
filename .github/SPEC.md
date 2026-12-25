@@ -43,6 +43,10 @@ tuned against observed per-job durations. The source suite gets three jobs to th
 runners because each of its jobs runs two lanes, and because it alone is the critical path of every app PR
 that does not touch artifacts.
 
+**Runner provider.** Setting the repository variable `CI_BLACKSMITH` to `true` moves every CI job to the matching
+Blacksmith runner; unset, jobs stay on GitHub's. The Blacksmith GitHub App must be installed first, or jobs queue
+without a runner. `CI cache` stays on GitHub's runners and must follow if the switch becomes permanent.
+
 **Required gate.** The ruleset requires one check, "CI passed": an aggregate job that succeeds only when the
 change classifier, conformance/lint/typecheck and unit tests succeeded and every other job either succeeded
 or was skipped by the classifier. CI can then add, rename or skip jobs without a ruleset edit; renaming "CI

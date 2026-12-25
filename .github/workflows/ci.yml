@@ -17,7 +17,7 @@ jobs:
   changes:
     name: Classify changes
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_BLACKSMITH == 'true' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     outputs:
       app: ${{ steps.classify.outputs.app }}
       artifacts: ${{ steps.classify.outputs.artifacts }}
@@ -46,7 +46,7 @@ jobs:
   lint:
     name: Lint & Typecheck
     timeout-minutes: 15
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_BLACKSMITH == 'true' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -73,7 +73,7 @@ jobs:
   test:
     name: Unit Tests
     timeout-minutes: 15
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_BLACKSMITH == 'true' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -87,7 +87,7 @@ jobs:
     timeout-minutes: 15
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_BLACKSMITH == 'true' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -106,7 +106,7 @@ jobs:
     timeout-minutes: 30
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: ubuntu-26.04
+    runs-on: ${{ vars.CI_BLACKSMITH == 'true' && 'blacksmith-4vcpu-ubuntu-2604' || 'ubuntu-26.04' }}
     strategy:
       fail-fast: false
       matrix:
@@ -148,7 +148,7 @@ jobs:
     timeout-minutes: 30
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: ubuntu-26.04
+    runs-on: ${{ vars.CI_BLACKSMITH == 'true' && 'blacksmith-4vcpu-ubuntu-2604' || 'ubuntu-26.04' }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -184,7 +184,7 @@ jobs:
     timeout-minutes: 30
     needs: changes
     if: needs.changes.outputs.artifacts == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_BLACKSMITH == 'true' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -225,7 +225,7 @@ jobs:
     timeout-minutes: 20
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: windows-latest
+    runs-on: ${{ vars.CI_BLACKSMITH == 'true' && 'blacksmith-4vcpu-windows-2025' || 'windows-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -248,7 +248,7 @@ jobs:
     timeout-minutes: 30
     needs: changes
     if: needs.changes.outputs.artifacts == 'true'
-    runs-on: windows-latest
+    runs-on: ${{ vars.CI_BLACKSMITH == 'true' && 'blacksmith-4vcpu-windows-2025' || 'windows-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -267,7 +267,7 @@ jobs:
     timeout-minutes: 30
     needs: changes
     if: needs.changes.outputs.artifacts == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.CI_BLACKSMITH == 'true' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
     strategy:
       fail-fast: false
       matrix:
@@ -343,7 +343,7 @@ jobs:
         desktop-windows,
       ]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_BLACKSMITH == 'true' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     steps:
       - env:
           NEEDS: ${{ toJSON(needs) }}
