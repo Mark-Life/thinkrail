@@ -114,10 +114,13 @@ posthog-cli (the root `posthog-cli` script exposes it to desktop's `preBuild`): 
 pinned SHA-256s before running it ([[module-ci-release]]). The injected chunk-id registry is what
 `transport` reads for UI error reports.
 
-**The React Compiler is on for every `apps/web` bundle** (`vite.config.ts`: `@rolldown/plugin-babel` running
-`@vitejs/plugin-react`'s `reactCompilerPreset()` over dev and build). Three devDependencies live in this
-manifest only, and the `@babel/core` 7.x pin is load-bearing: `babel-plugin-react-compiler` 1.0.0 mis-lowers
-destructuring defaults under Babel 8 and silently drops those functions from compilation. Bailouts never
+**The React Compiler is on for every `apps/web` bundle** (`vite.config.ts`: `react({ compiler: true })`, the Rust
+port in `oxc-transform-react`, over dev and build). The Babel plugin took 94% of the web build's time; the port
+builds the same app in seconds. Upstream still calls the port experimental, so `check:compiler` keeps running the
+Babel plugin as the reference (`babel-plugin-react-compiler` and `@babel/core` stay for it alone), and a bump of
+`oxc-transform-react` follows the version range `@vitejs/plugin-react` declares as its peer. The `@babel/core` 7.x
+pin is load-bearing there: `babel-plugin-react-compiler` 1.0.0 mis-lowers destructuring defaults under Babel 8 and
+silently drops those functions from compilation. Bailouts never
 fail the build — a function the compiler cannot prove safe is skipped whole, not miscompiled — so check it
 ran: a production build's `dist/assets/*.js` carries `react.memo_cache_sentinel` in the hundreds (React's own
 runtime accounts for three), and CI's `bun run check:compiler` fails when a function's compiled state drifts

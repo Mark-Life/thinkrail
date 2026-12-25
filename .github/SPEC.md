@@ -39,9 +39,11 @@ only when its change can affect artifacts (change classifier below). Real-provid
 
 The three browser suites dominate wall time, so each runs as a matrix of Playwright shards on separate
 runners ([[module-browser-e2e]] owns the slicing). Shard counts trade runner minutes for wall time and are
-tuned against observed per-job durations. The source suite gets three jobs to the artifact suites' four
-runners because each of its jobs runs two lanes, and because it alone is the critical path of every app PR
-that does not touch artifacts.
+tuned against observed per-job durations: eight jobs per suite, and four for the installed-extensions run. The
+source, binary and desktop jobs run four lanes on their four-CPU runner (`THINKRAIL_E2E_SHARDS`): a test mostly
+waits, so one lane per CPU finishes a slice sooner than fewer lanes do. The installed-extensions jobs keep one
+lane: half of that run is WebKit, which fails its timeouts four at a time. Each job repeats its setup, so more
+shards soon cost more runner time than they save in waiting.
 
 **Required gate.** The ruleset requires one check, "CI passed": an aggregate job that succeeds only when the
 change classifier, conformance/lint/typecheck and unit tests succeeded and every other job either succeeded
@@ -69,8 +71,8 @@ so main never lands an artifact they have not exercised. An artifact-only defect
 therefore surfaces at enqueue time instead of on the PR; it was 1 in 56 failed runs before the split. That
 includes the shared no-agent specs and fixtures the artifact suites replay: only the artifact runners and
 configs are classifier paths, so a harness change that breaks only the binary or desktop replay is also
-caught at enqueue. The Windows unit-and-binary job stays on every app PR: it is mostly native unit gates,
-not an artifact replay.
+caught at enqueue. The Windows unit gates and the binary smoke stay on every app PR, as two jobs so
+that neither waits for the other: they are native checks, not an artifact replay.
 
 Browser jobs retry the Playwright browser download a bounded number of times, a network fault that otherwise
 ejects an entry from the merge queue; inside a job Playwright retries a failed test once on CI (source and
@@ -99,7 +101,7 @@ the one binary headless tests launch, and start it in the background right after
 step joins it, failing with its status, just before the browser tests, so the download overlaps the build
 instead of preceding it.
 
-The Lint & Typecheck job and the website workflows (`site.yml`, `site-preview.yml`) set up Node 22 before
+The Typecheck job and the website workflows (`site.yml`, `site-preview.yml`) set up Node 22 before
 installing: the website typecheck and build run Astro 7.4 and its TypeScript content mapper under Node, which
 need >= 22.23.4, and the runner image's preinstalled Node is not guaranteed to be that recent.
 
@@ -108,6 +110,11 @@ the Electrobun core and its Bun toolchain, all GitHub release assets) through
 `.github/scripts/prepare-electrobun.sh`, which retries `electrobun prepare` a bounded number of times;
 `electrobun build` and the typecheck's own `prepare` then find it in `~/.hutch`. Before that step, a dropped
 release download (`ReleaseDownloadFailed`, a timed-out Hutch index) failed whole desktop jobs, 6 in two weeks.
+
+The server unit suite is most of the unit time, so it has its own job and runs with `bun test --parallel`: one
+worker process per CPU, each test file in its own global object. Every other package shares the second job. The two
+stay apart because the server's workers use every CPU, and packages running beside them miss Bun's 5 s test timeout.
+A server test must not lean on another file's leftovers or on two writes landing in different clock ticks by luck.
 
 Native artifact smokes run only in shard 1: repeating an identical probe per shard adds no coverage and
 multiplies exposure to runner-environment faults.

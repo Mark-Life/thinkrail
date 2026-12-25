@@ -51,6 +51,12 @@ reports into one normal result. It also merges shard failure ids into Playwright
 so `--last-failed` remains a valid serial repair loop. No-agent coverage is identical whether the count
 is one or many.
 
+The suites run on Flashwright, a Playwright fork with the same API and command, aliased as `@playwright/test`. It reuses
+one browser context per worker and resets it between tests, so a leak between tests is possible where stock
+Playwright rules it out. The configs set `waitForAnimations`: without it a click can land before an animating control
+has its handler. Its browsers are those of a newer Playwright (Chromium 159), which retries a failed dynamic import
+where Chromium 149 remembered the failure; `error-boundary.spec.ts` accepts both.
+
 On CI, Playwright retries a failed test once, and a test that passes on that retry counts as flaky. The
 HTML report is uploaded when a job fails and also when any test was flaky. `flakyReporter.ts` runs after
 the HTML reporter, from the merged lane report and from the source, binary and desktop configs, and writes
@@ -124,10 +130,12 @@ web-identity/config source making another provider available. A drift canary der
 environment literal from pi-ai's pinned credential-discovery distribution and requires it in the denylist;
 defensive cloud-source extras remain even when that distribution does not currently name them. No host may
 discover a real `air`, `pi`, or editor executable. The compiled-binary and
-packaged-desktop suites remain distinct artifact gates. Each has one lane-free, non-overlapping namespace
-per machine; any artifact run and `e2e:serial` still run sequentially in the same worktree. Artifact
-runners take the same `THINKRAIL_E2E_JOB_SHARD=k/N` and deal their slice the same way across CI machines,
-each booting its own artifact host; the desktop runner lists while its host starts. A passed-through
+packaged-desktop suites remain distinct artifact gates. They use one lane by
+default, so any artifact run and `e2e:serial` still run sequentially in the same worktree. With
+`THINKRAIL_E2E_SHARDS=L` or `--shards L` the runner starts itself `L` times (`artifactLanes.ts`); every copy
+boots its own artifact host on its lane's ports and state and writes its report to `lane-<n>/`. Artifact
+runners take the same `THINKRAIL_E2E_JOB_SHARD=k/N` and deal their slice the same way across CI machines;
+the desktop runner lists while its host starts. A passed-through
 Playwright `--shard` still works for local use. A future launcher or
 deployment adds another host adapter for this same suite, never copied feature specs; shared behavior is
 therefore proven through every composition root.

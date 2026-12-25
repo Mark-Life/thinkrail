@@ -71,7 +71,7 @@ in agreement about the same functions.
 - **Census exception:** `compiler-census.ts` also uses `@babel/core` and `babel-plugin-react-compiler`
   and reads authored TypeScript from the shared source scan as *text*, so extracting a component into
   the SDK or an extension does not silently remove it from the report. It must pass the compiler the same options as
-  `reactCompilerPreset()` in `vite.config.ts` and mirror the preset's file filter, so its counts match
+  the `compiler` setting in `vite.config.ts` and mirror the plugin's file filter, so its counts match
   the real build. Build-time compiler validations differ from the lint rules (for example
   `StaticComponents` is lint-only), so its counts differ from an oxlint React scan by design.
 - **Imported by:** `apps/web/package.json` scripts (`typography:generate` / `:validate` / `:check`,
