@@ -39,10 +39,11 @@ only when its change can affect artifacts (change classifier below). Real-provid
 
 The three browser suites dominate wall time, so each runs as a matrix of Playwright shards on separate
 runners ([[module-browser-e2e]] owns the slicing). Shard counts trade runner minutes for wall time and are
-tuned against observed per-job durations: eight jobs per suite, and four for the installed-extensions run. Every
-browser job runs four lanes on its four-CPU runner (`THINKRAIL_E2E_SHARDS`): a test mostly waits, so one lane per
-CPU finishes a slice sooner than fewer lanes do. Each job repeats its setup, so more shards soon cost more runner
-time than they save in waiting.
+tuned against observed per-job durations: eight jobs per suite, and four for the installed-extensions run. The
+source, binary and desktop jobs run four lanes on their four-CPU runner (`THINKRAIL_E2E_SHARDS`): a test mostly
+waits, so one lane per CPU finishes a slice sooner than fewer lanes do. The installed-extensions jobs keep one
+lane: half of that run is WebKit, which fails its timeouts four at a time. Each job repeats its setup, so more
+shards soon cost more runner time than they save in waiting.
 
 **Required gate.** The ruleset requires one check, "CI passed": an aggregate job that succeeds only when the
 change classifier, conformance/lint/typecheck and unit tests succeeded and every other job either succeeded
