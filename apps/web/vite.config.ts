@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
 			diffsStub(),
 			...(unbundled ? [unbundledExtensions()] : []),
 			react(),
-			babel({ presets: [reactCompilerPreset()] }),
+			babel({ presets: [reactCompilerPreset()], parallel: true }),
 			tailwindcss(),
 			...(release ? [posthogSourceMapUpload(release)] : []),
 		],

@@ -115,14 +115,15 @@ pinned SHA-256s before running it ([[module-ci-release]]). The injected chunk-id
 `transport` reads for UI error reports.
 
 **The React Compiler is on for every `apps/web` bundle** (`vite.config.ts`: `@rolldown/plugin-babel` running
-`@vitejs/plugin-react`'s `reactCompilerPreset()` over dev and build). Three devDependencies live in this
-manifest only, and the `@babel/core` 7.x pin is load-bearing: `babel-plugin-react-compiler` 1.0.0 mis-lowers
-destructuring defaults under Babel 8 and silently drops those functions from compilation. Bailouts never
-fail the build — a function the compiler cannot prove safe is skipped whole, not miscompiled — so check it
-ran: a production build's `dist/assets/*.js` carries `react.memo_cache_sentinel` in the hundreds (React's own
-runtime accounts for three), and CI's `bun run check:compiler` fails when a function's compiled state drifts
-from `scripts/compiler-census.baseline.txt`. `bun test` transpiles without Vite, so only the browser E2E suite exercises
-compiled output.
+`@vitejs/plugin-react`'s `reactCompilerPreset()` over dev and build). Babel is most of the build's time, so it
+runs in worker threads (`parallel: true`, at most four); its options must therefore stay serializable, naming
+plugins by module. Three devDependencies live in this manifest only, and the `@babel/core` 7.x pin is
+load-bearing: `babel-plugin-react-compiler` 1.0.0 mis-lowers destructuring defaults under Babel 8 and silently
+drops those functions from compilation. Bailouts never fail the build — a function the compiler cannot prove
+safe is skipped whole, not miscompiled — so check it ran: a production build's `dist/assets/*.js` carries
+`react.memo_cache_sentinel` in the hundreds (React's own runtime accounts for three), and CI's `bun run
+check:compiler` fails when a function's compiled state drifts from `scripts/compiler-census.baseline.txt`.
+`bun test` transpiles without Vite, so only the browser E2E suite exercises compiled output.
 
 The shell, the workbench group views, `ChatView`, `Composer` and `useChatScroll` compile because they keep
 these conventions:
